@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4a4138">
+    <title>Pluma — tu espacio para escribir</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="toolbar">
+        <a class="wordmark" href="#" aria-label="Pluma, inicio">Pluma<span>.</span></a>
+
+        <nav class="toolbar-actions" aria-label="Herramientas del editor">
+          <button class="icon-button" id="library-button" type="button" aria-label="Mis historias" aria-haspopup="dialog" title="Mis historias">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c3-.3 5.7.3 8 1.7 2.3-1.4 5-2 8-1.7v13c-3-.3-5.7.3-8 1.7-2.3-1.4-5-2-8-1.7v-13Z"/><path d="M12 7.2v13"/></svg>
+          </button>
+          <button class="icon-button" id="settings-button" type="button" aria-label="Ajustes" title="Ajustes">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.4.8l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.4-.8l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.7l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.4-.8l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.4.8l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.6Z"/></svg>
+          </button>
+          <button class="icon-button" id="sound-button" type="button" aria-label="Desactivar sonido" aria-pressed="true" title="Sonido activado">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          </button>
+          <button class="icon-button" id="focus-button" type="button" aria-label="Activar modo enfoque" aria-pressed="false" title="Modo enfoque">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/><path d="M8 8h8v8H8z"/></svg>
+          </button>
+          <button class="icon-button" id="fullscreen-button" type="button" aria-label="Pantalla completa" title="Pantalla completa">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          </button>
+          <span class="save-status" id="save-status" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="save-status-text">Guardado aquí</span>
+          </span>
+          <div class="export-control">
+            <button class="export-button" id="export-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+              <span>Exportar</span>
+            </button>
+            <div class="export-menu" id="export-menu" role="menu" aria-label="Formatos de exportación" hidden>
+              <button class="export-menu-item" type="button" role="menuitem" data-export-format="docx">Word (.docx)</button>
+              <button class="export-menu-item" type="button" role="menuitem" data-export-format="pdf">PDF (guardar desde impresión)</button>
+              <button class="export-menu-item" type="button" role="menuitem" data-export-format="txt">Texto sin formato (.txt)</button>
+              <button class="export-menu-item" type="button" role="menuitem" data-export-format="md">Markdown (.md)</button>
+              <button class="export-menu-item" type="button" role="menuitem" data-export-format="html">Página web (.html)</button>
+            </div>
+          </div>
+        </nav>
+      </header>
+
+      <main class="writing-area">
+        <label class="sr-only" for="story">Tu texto</label>
+        <textarea
+          id="story"
+          class="story-editor"
+          lang="es"
+          spellcheck="true"
+          autocomplete="off"
+          autocapitalize="sentences"
+          placeholder="Empieza a escribir tu historia…"
+          aria-describedby="editor-hint"
+        ></textarea>
+        <aside
+          class="selection-suggestion"
+          id="selection-suggestion"
+          aria-label="Sugerencia de corrección"
+          aria-live="polite"
+          hidden
+        >
+          <div class="selection-suggestion-copy">
+            <span><span id="selection-suggestion-original"></span> →</span>
+            <strong id="selection-suggestion-text"></strong>
+          </div>
+          <button class="selection-suggestion-apply" id="selection-suggestion-apply" type="button">Aplicar</button>
+          <button class="selection-suggestion-dismiss" id="selection-suggestion-dismiss" type="button" aria-label="Descartar sugerencia">×</button>
+        </aside>
+        <div class="page-margin page-margin-left" aria-hidden="true">
+          <svg class="margin-art margin-botanical-art" viewBox="0 0 32 540" preserveAspectRatio="none">
+            <path d="M16 530C5 480 27 435 16 390S27 300 16 255 27 165 16 120 27 55 16 10" fill="none" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M16 95C7 98 3 92 4 83c8-2 13 3 12 12Zm0 36c9 3 13-3 12-12-8-2-13 3-12 12Zm0 52c-9 3-13-3-12-12 8-2 13 3 12 12Zm0 36c9 3 13-3 12-12-8-2-13 3-12 12Zm0 52c-9 3-13-3-12-12 8-2 13 3 12 12Zm0 36c9 3 13-3 12-12-8-2-13 3-12 12Zm0 52c-9 3-13-3-12-12 8-2 13 3 12 12Zm0 36c9 3 13-3 12-12-8-2-13 3-12 12Zm0 52c-9 3-13-3-12-12 8-2 13 3 12 12Z" fill="currentColor"/>
+            <circle cx="16" cy="12" r="3" fill="currentColor"/>
+            <circle cx="16" cy="528" r="3" fill="currentColor"/>
+          </svg>
+          <svg class="margin-art margin-stars-art" viewBox="0 0 32 540" preserveAspectRatio="none">
+            <path d="m16 30 3 8 8 3-8 3-3 8-3-8-8-3 8-3Zm0 82 2 5 5 2-5 2-2 5-2-5-5-2 5-2Zm0 82 3 8 8 3-8 3-3 8-3-8-8-3 8-3Zm0 82 2 5 5 2-5 2-2 5-2-5-5-2 5-2Zm0 82 3 8 8 3-8 3-3 8-3-8-8-3 8-3Zm0 82 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="currentColor"/>
+            <circle cx="16" cy="78" r="1.5" fill="currentColor"/>
+            <circle cx="16" cy="160" r="1.5" fill="currentColor"/>
+            <circle cx="16" cy="242" r="1.5" fill="currentColor"/>
+            <circle cx="16" cy="324" r="1.5" fill="currentColor"/>
+            <circle cx="16" cy="406" r="1.5" fill="currentColor"/>
+            <circle cx="16" cy="488" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="page-margin page-margin-right" aria-hidden="true">
+          <svg class="margin-art margin-botanical-art" viewBox="0 0 32 540" preserveAspectRatio="none">
+            <path d="M16 530C5 480 27 435 16 390S27 300 16 255 27 165 16 120 27 55 16 10" fill="none" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M16 95C7 98 3 92 4 83c8-2 13 3 12 12Zm0 36c9 3 13-3 12-12-8-2-13 3-12 12Zm0 52c-9 3-13-3-12-12 8-2 13 3 12 12Zm0 36c9 3 13-3 12-12-8-2-13 3-12 12Zm0 52c-9 3-13-3-12-12 8-2 13 3 12 12Zm0 36c9 3 13-3 12-12-8-2-13 3-12 12Zm0 52c-9 3-13-3-12-12 8-2 13 3 12 12Zm0 36c9 3 13-3 12-12-8-2-13 3-12 12Zm0 52c-9 3-13-3-12-12 8-2 13 3 12 12Z" fill="currentColor"/>
+            <circle cx="16" cy="12" r="3" fill="currentColor"/>
+            <circle cx="16" cy="528" r="3" fill="currentColor"/>
+          </svg>
+          <svg class="margin-art margin-stars-art" viewBox="0 0 32 540" preserveAspectRatio="none">
+            <path d="m16 30 3 8 8 3-8 3-3 8-3-8-8-3 8-3Zm0 82 2 5 5 2-5 2-2 5-2-5-5-2 5-2Zm0 82 3 8 8 3-8 3-3 8-3-8-8-3 8-3Zm0 82 2 5 5 2-5 2-2 5-2-5-5-2 5-2Zm0 82 3 8 8 3-8 3-3 8-3-8-8-3 8-3Zm0 82 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="currentColor"/>
+            <circle cx="16" cy="78" r="1.5" fill="currentColor"/>
+            <circle cx="16" cy="160" r="1.5" fill="currentColor"/>
+            <circle cx="16" cy="242" r="1.5" fill="currentColor"/>
+            <circle cx="16" cy="324" r="1.5" fill="currentColor"/>
+            <circle cx="16" cy="406" r="1.5" fill="currentColor"/>
+            <circle cx="16" cy="488" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="light-beam" aria-hidden="true"></div>
+        <div class="machine-rail" aria-hidden="true"></div>
+        <div class="machine-carriage" aria-hidden="true">
+          <span class="carriage-stem"></span>
+          <span class="carriage-lights"><i></i><i></i><i></i></span>
+        </div>
+        <span class="sr-only" id="editor-hint">Tu texto se guarda automáticamente en este dispositivo. El navegador subraya posibles errores; haz clic derecho sobre una palabra para ver sugerencias. Pluma no corrige el texto automáticamente. Escribe tres guiones para insertar una raya de diálogo y tres puntos para insertar puntos suspensivos.</span>
+      </main>
+
+      <footer class="editor-footer">
+        <span id="word-count">0 palabras</span>
+        <span class="storage-note">Tus historias se guardan solo en este dispositivo</span>
+      </footer>
+
+      <section class="print-sheet" id="print-sheet" aria-hidden="true">
+        <h1 id="print-title"></h1>
+        <div id="print-content"></div>
+      </section>
+
+      <section
+        class="settings-panel"
+        id="settings-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-title"
+        hidden
+      >
+        <div class="panel-heading">
+          <h2 id="settings-title">Ajustes</h2>
+          <button class="close-button" id="close-settings" type="button" aria-label="Cerrar ajustes">×</button>
+        </div>
+        <div class="settings-tabs" role="tablist" aria-label="Secciones de ajustes">
+          <button
+            class="settings-tab is-active"
+            id="page-tab"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="page-settings"
+          >Página</button>
+          <button
+            class="settings-tab"
+            id="lamp-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="lamp-settings"
+            tabindex="-1"
+          >Lámpara</button>
+          <button
+            class="settings-tab"
+            id="sound-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="sound-settings"
+            tabindex="-1"
+          >Sonido</button>
+          <button
+            class="settings-tab"
+            id="writing-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="writing-settings"
+            tabindex="-1"
+          >Escritura</button>
+        </div>
+        <div class="settings-content">
+          <section id="page-settings" role="tabpanel" aria-labelledby="page-tab">
+            <div class="page-setting-group">
+              <h3>Papel</h3>
+              <div class="paper-options" role="group" aria-label="Color del papel">
+                <button class="paper-choice" type="button" data-paper="bond" aria-pressed="false">
+                  <span class="paper-swatch"><span>Aa</span></span>
+                  <span class="paper-choice-name">Bond</span>
+                </button>
+                <button class="paper-choice" type="button" data-paper="vellum" aria-pressed="true">
+                  <span class="paper-swatch"><span>Aa</span></span>
+                  <span class="paper-choice-name">Velino</span>
+                </button>
+                <button class="paper-choice" type="button" data-paper="vintage" aria-pressed="false">
+                  <span class="paper-swatch"><span>Aa</span></span>
+                  <span class="paper-choice-name">Vintage</span>
+                </button>
+                <button class="paper-choice" type="button" data-paper="night" aria-pressed="false">
+                  <span class="paper-swatch"><span>Aa</span></span>
+                  <span class="paper-choice-name">Noche</span>
+                </button>
+              </div>
+            </div>
+            <div class="page-setting-group">
+              <h3>Hoja</h3>
+              <div class="sheet-options" role="group" aria-label="Estilo de hoja">
+                <button class="sheet-choice" type="button" data-sheet="flat" aria-pressed="true">
+                  <span class="sheet-icon sheet-icon-flat" aria-hidden="true"></span>
+                  <span><strong>Plana</strong><small>De borde a borde</small></span>
+                </button>
+                <button class="sheet-choice" type="button" data-sheet="curved" aria-pressed="false">
+                  <span class="sheet-icon sheet-icon-curved" aria-hidden="true"></span>
+                  <span><strong>Curvada</strong><small>Como papel en el rodillo</small></span>
+                </button>
+              </div>
+            </div>
+            <div class="page-setting-group">
+              <h3>Tinta</h3>
+              <div class="ink-options" role="group" aria-label="Color de tinta">
+                <button class="ink-choice" type="button" data-ink="black" aria-label="Tinta negra" aria-pressed="true">
+                  <span class="ink-swatch ink-black" aria-hidden="true"></span>
+                  <span>Negra</span>
+                </button>
+                <button class="ink-choice" type="button" data-ink="blue" aria-label="Tinta azul" aria-pressed="false">
+                  <span class="ink-swatch ink-blue" aria-hidden="true"></span>
+                  <span>Azul</span>
+                </button>
+                <button class="ink-choice" type="button" data-ink="red" aria-label="Tinta roja" aria-pressed="false">
+                  <span class="ink-swatch ink-red" aria-hidden="true"></span>
+                  <span>Roja</span>
+                </button>
+              </div>
+            </div>
+            <div class="page-setting-group">
+              <h3>Márgenes</h3>
+              <p class="margin-setting-note">Adornos sutiles a los lados de la página.</p>
+              <div class="margin-options" role="group" aria-label="Decoración de márgenes">
+                <button class="margin-choice" type="button" data-margin="none" aria-pressed="true">
+                  <span class="margin-preview" data-preview="none" aria-hidden="true"></span>
+                  <span>Sin adorno</span>
+                </button>
+                <button class="margin-choice" type="button" data-margin="botanical" aria-pressed="false">
+                  <span class="margin-preview" data-preview="botanical" aria-hidden="true"></span>
+                  <span>Botánico</span>
+                </button>
+                <button class="margin-choice" type="button" data-margin="stars" aria-pressed="false">
+                  <span class="margin-preview" data-preview="stars" aria-hidden="true"></span>
+                  <span>Estrellas</span>
+                </button>
+              </div>
+            </div>
+          </section>
+          <section id="lamp-settings" role="tabpanel" aria-labelledby="lamp-tab">
+            <label class="lamp-setting" for="lamp-warmth">
+              <span><strong>Calidez <output id="lamp-warmth-value">58%</output></strong><small>De luz fría a una lámpara cálida de escritorio.</small></span>
+              <input id="lamp-warmth" type="range" min="0" max="100" value="58">
+            </label>
+            <label class="lamp-setting" for="lamp-brightness">
+              <span><strong>Brillo <output id="lamp-brightness-value">68%</output></strong><small>Ajusta la intensidad del haz y de la luz sobre el texto.</small></span>
+              <input id="lamp-brightness" type="range" min="0" max="100" value="68">
+            </label>
+            <label class="lamp-setting" for="lamp-halo">
+              <span><strong>Apertura del haz <output id="lamp-halo-value">45%</output></strong><small>Abre o concentra la luz que proyecta la lámpara.</small></span>
+              <input id="lamp-halo" type="range" min="0" max="100" value="45">
+            </label>
+          </section>
+          <section id="sound-settings" role="tabpanel" aria-labelledby="sound-tab" hidden>
+            <label class="sound-toggle-row" for="sound-master-toggle">
+              <span><strong>Sonido</strong><small>Activa o silencia todos los efectos.</small></span>
+              <input class="switch-input" id="sound-master-toggle" type="checkbox" role="switch" checked>
+            </label>
+            <label class="sound-volume-row" for="sound-volume">
+              <span><strong>Volumen</strong><output id="sound-volume-value">70%</output></span>
+              <input id="sound-volume" type="range" min="0" max="100" value="70">
+            </label>
+            <label class="sound-toggle-row" for="key-sounds-toggle">
+              <span><strong>Sonido de teclas</strong><small>Un golpe mecánico al escribir.</small></span>
+              <input class="switch-input" id="key-sounds-toggle" type="checkbox" role="switch" checked>
+            </label>
+            <label class="sound-toggle-row" for="bell-toggle">
+              <span><strong>Campanilla</strong><small>Suena cuando faltan ocho caracteres para el margen.</small></span>
+              <input class="switch-input" id="bell-toggle" type="checkbox" role="switch" checked>
+            </label>
+            <label class="sound-toggle-row" for="carriage-return-toggle">
+              <span><strong>Retorno del carro</strong><small>Un sonido al comenzar una línea nueva.</small></span>
+              <input class="switch-input" id="carriage-return-toggle" type="checkbox" role="switch" checked>
+            </label>
+            <div class="ambience-setting-group">
+              <h3>Sonido ambiental</h3>
+              <p>Elige un fondo continuo para acompañar la escritura.</p>
+              <div class="ambience-options" role="group" aria-label="Sonido ambiental">
+                <button class="ambience-choice" type="button" data-ambience="off" aria-pressed="true">
+                  <strong>Desactivado</strong>
+                  <small>Solo efectos de escritura</small>
+                </button>
+                <button class="ambience-choice" type="button" data-ambience="rain" aria-pressed="false">
+                  <strong>Lluvia</strong>
+                  <small>Gotas suaves</small>
+                </button>
+                <button class="ambience-choice" type="button" data-ambience="nature" aria-pressed="false">
+                  <strong>Naturaleza</strong>
+                  <small>Brisa y aves</small>
+                </button>
+                <button class="ambience-choice" type="button" data-ambience="fireplace" aria-pressed="false">
+                  <strong>Chimenea</strong>
+                  <small>Crepitar del fuego</small>
+                </button>
+              </div>
+              <label class="sound-volume-row ambience-volume-row" for="ambience-volume">
+                <span><strong>Volumen ambiente</strong><output id="ambience-volume-value">35%</output></span>
+                <input id="ambience-volume" type="range" min="0" max="100" value="35">
+              </label>
+            </div>
+          </section>
+          <section id="writing-settings" role="tabpanel" aria-labelledby="writing-tab" hidden>
+            <label class="setting-row" for="font-choice">
+              <span>Tipografía</span>
+              <select id="font-choice">
+                <option value="monospace">Máquina de escribir · Courier New</option>
+                <option value="consolas">Consolas</option>
+                <option value="lucida-console">Lucida Console</option>
+                <option value="serif">Georgia · Serif clásica</option>
+                <option value="garamond">Garamond</option>
+                <option value="sans-serif">Arial · Sans serif</option>
+              </select>
+              <small>Se usan fuentes instaladas en este equipo; no requiere conexión.</small>
+            </label>
+            <label class="setting-row" for="font-size">
+              <span>Tamaño de letra <output id="font-size-value">20</output> px</span>
+              <input id="font-size" type="range" min="16" max="30" value="20">
+            </label>
+            <label class="setting-row" for="line-width">
+              <span>Ancho del texto</span>
+              <input id="line-width" type="range" min="520" max="920" value="760">
+            </label>
+            <label class="writing-toggle-row" for="spellcheck-toggle">
+              <span><strong>Corrector ortográfico</strong><small>El navegador revisa la ortografía según el diccionario instalado. Haz clic derecho en una palabra subrayada para ver sus sugerencias.</small></span>
+              <input class="switch-input" id="spellcheck-toggle" type="checkbox" role="switch" checked>
+            </label>
+            <section class="local-proofread" aria-labelledby="local-proofread-title">
+              <div>
+                <strong id="local-proofread-title">Sugerencias al seleccionar</strong>
+                <small>Selecciona una palabra para ver sugerencias contextuales disponibles; pulsa «Aplicar» para cambiarla. Para otras faltas, usa el diccionario del navegador.</small>
+              </div>
+            </section>
+            <label class="writing-toggle-row" for="forward-only-toggle">
+              <span><strong>Solo avance</strong><small>Mantiene el cursor al final y bloquea la edición del texto anterior. Puedes desactivarlo cuando quieras.</small></span>
+              <input class="switch-input" id="forward-only-toggle" type="checkbox" role="switch">
+            </label>
+            <p class="writing-shortcuts-note">Signos automáticos: <kbd>---</kbd> se convierte en <kbd>—</kbd> y <kbd>...</kbd> en <kbd>…</kbd>.</p>
+          </section>
+        </div>
+        <p class="settings-footer">Los cambios se aplican al instante</p>
+      </section>
+      <section
+        class="library-panel"
+        id="library-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="library-title"
+        hidden
+      >
+        <div class="panel-heading">
+          <h2 id="library-title">Mis historias</h2>
+          <button class="close-button" id="close-library" type="button" aria-label="Cerrar biblioteca">×</button>
+        </div>
+        <p class="library-description">Cada historia se guarda por separado en este dispositivo.</p>
+        <button class="library-new-button" id="new-story-button" type="button">+ Nueva historia</button>
+        <ul class="library-list" id="library-list" aria-label="Historias guardadas"></ul>
+        <section class="library-action" id="library-action" aria-labelledby="library-action-title" hidden>
+          <h3 id="library-action-title"></h3>
+          <p id="library-action-description"></p>
+          <form id="library-action-form" aria-describedby="library-action-description">
+            <label id="library-action-label" for="library-action-input">Nombre de la historia</label>
+            <input id="library-action-input" type="text" autocomplete="off" required>
+            <div class="library-action-buttons">
+              <button class="library-action-confirm" id="library-action-confirm" type="submit">Guardar nombre</button>
+              <button class="library-action-cancel" id="library-action-cancel" type="button">Cancelar</button>
+            </div>
+          </form>
+        </section>
+        <p class="library-status" id="library-status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+  </body>
+</html>
